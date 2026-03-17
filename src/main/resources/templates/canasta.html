@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canasta Familiar</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="icon" type="image/png" th:href="@{/img/CanastaFamiliar.png}">
+</head>
+
+<body>
+    <div class="container mt-2">
+        <div class="logo-wrapper">
+            <a href="/"><img th:src="@{/img/CanastaFamiliar.png}" alt="Logo Canasta Familiar" class="logo-canasta"></a>
+        </div>
+        <p class="lead text-muted">Administra los productos de tu canasta</p>
+
+        <div th:if="${mensaje}" th:class="'alert alert-' + ${tipoMensaje} + ' alert-dismissible fade show'" role="alert">
+            <span th:text="${mensaje}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">Canasta por Persona o Familia</h5>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/canastas/seleccionar}" method="post" class="row g-3 align-items-end">
+                    <div class="col-md-7">
+                        <label for="nombreCanasta" class="form-label">Nombre de persona o familia</label>
+                        <input type="text" class="form-control" id="nombreCanasta" name="nombreCanasta"
+                            placeholder="Ej: Familia Gomez o Juan Perez"
+                            th:value="${canastaSeleccionada != null ? canastaSeleccionada.nombre : ''}" required>
+                    </div>
+                    <div class="col-md-5">
+                        <button type="submit" class="btn btn-primary w-100">Crear / Abrir Canasta</button>
+                    </div>
+                </form>
+
+                <div class="row g-3 align-items-end mt-1">
+                    <div class="col-md-8">
+                        <label for="canastaIdSelect" class="form-label">Canastas existentes</label>
+                        <form th:action="@{/}" method="get">
+                            <div class="input-group">
+                                <select class="form-select" id="canastaIdSelect" name="canastaId">
+                                    <option th:if="${canastas.isEmpty()}" value="">No hay canastas registradas</option>
+                                    <option th:each="canasta : ${canastas}" th:value="${canasta.id}"
+                                        th:text="${canasta.nombre}"
+                                        th:selected="${canastaSeleccionada != null and canasta.id == canastaSeleccionada.id}">
+                                    </option>
+                                </select>
+                                <button class="btn btn-outline-primary" type="submit">Cambiar</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="alert alert-info mb-0 py-2 text-center">
+                            Activa:
+                            <strong th:text="${canastaSeleccionada != null ? canastaSeleccionada.nombre : 'Sin canasta'}"></strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Agregar Producto</h5>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/agregar}" th:object="${itemCanasta}" method="post">
+                    <input type="hidden" name="canastaId"
+                        th:value="${canastaSeleccionada != null ? canastaSeleccionada.id : ''}">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="nombre" class="form-label">Nombre del Producto</label>
+                            <input type="text" class="form-control" id="nombre" th:field="*{nombre}" placeholder="Ej: Arroz"
+                                list="sugerencias-producto" required>
+                            <datalist id="sugerencias-producto"></datalist>
+                            <small id="estado-sugerencias" class="text-muted"></small>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="precio" class="form-label">Precio Unitario ($)</label>
+                            <input type="number" class="form-control" id="precio" th:field="*{precio}" step="1" min="1"
+                                placeholder="20000" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="cantidad" class="form-label">Cantidad</label>
+                            <input type="number" class="form-control" id="cantidad" th:field="*{cantidad}" min="1"
+                                placeholder="1" required>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <button type="submit" class="btn btn-primary">Agregar Producto</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Productos en la Canasta</h5>
+                <span class="badge bg-light text-dark" th:text="${items.size()} + ' items'"></span>
+            </div>
+            <div class="card-body">
+                <div th:if="${items.isEmpty()}" class="text-center text-muted py-4">
+                    <p class="mb-0">No hay productos en la canasta</p>
+                </div>
+
+                <div th:unless="${items.isEmpty()}">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Producto</th>
+                                    <th>Precio</th>
+                                    <th>Cantidad</th>
+                                    <th>Subtotal</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="item, iterStat : ${items}">
+                                    <td th:text="${iterStat.count}"></td>
+                                    <td th:text="${item.nombre}"></td>
+                                    <td th:text="'$' + ${#numbers.formatDecimal(item.precio, 1, 'COMMA', 2, 'POINT')}"></td>
+                                    <td th:text="${item.cantidad}"></td>
+                                    <td
+                                        th:text="'$' + ${#numbers.formatDecimal(item.calcularSubtotal(), 1, 'COMMA', 2, 'POINT')}">
+                                    </td>
+                                    <td>
+                                        <form th:action="@{/eliminar/{id}(id=${item.id})}" method="post" class="m-0">
+                                            <input type="hidden" name="canastaId"
+                                                th:value="${canastaSeleccionada != null ? canastaSeleccionada.id : ''}">
+                                            <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot class="table-secondary">
+                                <tr>
+                                    <td colspan="4" class="text-end"><strong>Total:</strong></td>
+                                    <td><strong
+                                            th:text="'$' + ${#numbers.formatDecimal(total, 1, 'COMMA', 2, 'POINT')}"></strong>
+                                    </td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <form th:action="@{/limpiar}" method="post">
+                        <input type="hidden" name="canastaId"
+                            th:value="${canastaSeleccionada != null ? canastaSeleccionada.id : ''}">
+                        <button type="submit" class="btn btn-danger">Limpiar Canasta</button>
+                    </form>
+
+                    <form th:action="@{/resumen}" method="post">
+                        <input type="hidden" name="canastaId"
+                            th:value="${canastaSeleccionada != null ? canastaSeleccionada.id : ''}">
+                        <button type="submit" class="btn btn-info text-white">Ver Resumen</button>
+                    </form>
+
+                    <a th:href="@{/historial(canastaId=${canastaSeleccionada != null ? canastaSeleccionada.id : ''})}"
+                        class="btn btn-secondary">Ver Historial</a>
+                </div>
+            </div>
+        </div>
+
+        <footer class="text-center mt-5 mb-3 text-muted">
+            <p>Canasta Familiar - Universidad de Remington &copy; 2026</p>
+        </footer>
+    </div>
+
+    <script>
+        (() => {
+            const input = document.getElementById("nombre");
+            const datalist = document.getElementById("sugerencias-producto");
+            const estado = document.getElementById("estado-sugerencias");
+
+            if (!input || !datalist) {
+                return;
+            }
+
+            let timer = null;
+            const limpiarSugerencias = () => {
+                datalist.innerHTML = "";
+            };
+
+            input.addEventListener("input", () => {
+                const q = input.value.trim();
+                clearTimeout(timer);
+
+                if (q.length < 3) {
+                    limpiarSugerencias();
+                    estado.textContent = "Escribe al menos 3 caracteres para buscar sugerencias.";
+                    return;
+                }
+
+                timer = setTimeout(async () => {
+                    try {
+                        const response = await fetch(`/api/sugerencias?q=${encodeURIComponent(q)}`);
+                        const data = await response.json();
+                        const sugerencias = Array.isArray(data.sugerencias) ? data.sugerencias : [];
+
+                        limpiarSugerencias();
+                        sugerencias.forEach(sugerencia => {
+                            const option = document.createElement("option");
+                            option.value = sugerencia;
+                            datalist.appendChild(option);
+                        });
+
+                        if (data.fuente) {
+                            estado.textContent = `Fuente sugerencias: ${data.fuente}`;
+                        } else {
+                            estado.textContent = "";
+                        }
+                    } catch (error) {
+                        limpiarSugerencias();
+                        estado.textContent = "No fue posible consultar sugerencias en este momento.";
+                    }
+                }, 300);
+            });
+        })();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

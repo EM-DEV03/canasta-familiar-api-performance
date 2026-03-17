@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial - Canasta Familiar</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="icon" type="image/png" th:href="@{/img/CanastaFamiliar.png}">
+</head>
+
+<body>
+    <div class="container mt-2">
+        <div class="logo-wrapper">
+            <a th:href="@{/(canastaId=${canastaSeleccionada.id})}">
+                <img th:src="@{/img/CanastaFamiliar.png}" alt="Logo Canasta Familiar" class="logo-canasta">
+            </a>
+        </div>
+
+        <p class="lead text-muted">
+            Historial de movimientos para:
+            <strong th:text="${canastaSeleccionada.nombre}"></strong>
+        </p>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Historial de Canasta Familiar</h5>
+            </div>
+            <div class="card-body">
+                <div th:if="${historial.isEmpty()}" class="text-center text-muted py-4">
+                    <p class="mb-0">Aun no hay movimientos registrados</p>
+                </div>
+
+                <div th:unless="${historial.isEmpty()}">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Fecha</th>
+                                    <th>Accion</th>
+                                    <th>Canasta</th>
+                                    <th>Producto</th>
+                                    <th>Precio</th>
+                                    <th>Cantidad</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="registro, iterStat : ${historial}">
+                                    <td th:text="${iterStat.count}"></td>
+                                    <td th:text="${#temporals.format(registro.fechaEvento, 'dd/MM/yyyy HH:mm:ss')}"></td>
+                                    <td><span class="badge bg-primary" th:text="${registro.accion}"></span></td>
+                                    <td th:text="${registro.nombreCanasta}"></td>
+                                    <td th:text="${registro.nombreProducto}"></td>
+                                    <td
+                                        th:text="'$' + ${#numbers.formatDecimal(registro.precio, 1, 'COMMA', 2, 'POINT')}">
+                                    </td>
+                                    <td th:text="${registro.cantidad}"></td>
+                                    <td
+                                        th:text="'$' + ${#numbers.formatDecimal(registro.subtotal, 1, 'COMMA', 2, 'POINT')}">
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mb-4">
+            <a th:href="@{/(canastaId=${canastaSeleccionada.id})}" class="btn btn-lg btn-primary">Volver a la Canasta</a>
+        </div>
+
+        <footer class="text-center mt-5 mb-3 text-muted">
+            <p>Canasta Familiar - Universidad de Remington &copy; 2026</p>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
